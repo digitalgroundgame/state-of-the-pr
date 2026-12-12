@@ -1,0 +1,51 @@
+name: State of the PR
+description: Post markdown as one section of a single PR comment that several CI jobs share.
+author: digitalgroundgame
+branding:
+  icon: message-square
+  color: orange
+
+inputs:
+  section:
+    description: The section's name (letters, digits, "_" and "-"). A job replaces only its own section.
+    required: true
+  body:
+    description: The section's markdown. Use body-file for anything long.
+    required: false
+  body-file:
+    description: A file holding the section's markdown. Wins over body. A missing file posts nothing.
+    required: false
+  marker:
+    description: The HTML comment that opens the shared comment and finds it again. Every job writing to one comment must use the same marker.
+    required: false
+    default: "<!-- state-of-the-pr -->"
+  order:
+    description: Section names, comma- or newline-separated, in the order they appear. Sections not listed follow in the order the comment has them.
+    required: false
+  remove-sections:
+    description: Section names to drop from the comment, such as a report this repo no longer runs.
+    required: false
+  replaces:
+    description: Markers of older, separate comments this section replaces, one per line. CI's comments that open with one are deleted.
+    required: false
+  pr-number:
+    description: The PR to comment on. Defaults to the PR of a pull_request or workflow_run event.
+    required: false
+  token:
+    description: A token that can write PR comments. Pass a GitHub App's token to post as that App.
+    required: false
+    default: ${{ github.token }}
+  fail-on-error:
+    description: Fail the step when the comment can't be written. Otherwise a warning says why.
+    required: false
+    default: "false"
+
+outputs:
+  comment-id:
+    description: The shared comment's id.
+  comment-url:
+    description: A link to the shared comment.
+
+runs:
+  using: node24
+  main: dist/section.js

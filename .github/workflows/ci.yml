@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm check-types
+      - run: pnpm test:coverage
+
+      # The actions run dist/ as committed, so it must match src/.
+      - name: dist is up to date
+        run: |
+          pnpm build
+          git diff --exit-code -- dist
+          test -z "$(git status --porcelain -- dist)"
+
+      # The actions report on their own PRs, so a change that breaks posting fails here.
+      - name: Coverage report (this action, from this commit)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./coverage
+        with:
+          coverage-summary: .coverage/coverage-summary.json
+          coverage-final: .coverage/coverage-final.json
+          order: coverage, smoke
+          fail-on-error: true
+
+      - name: A second section in the same comment
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./
+        with:
+          section: smoke
+          body: "Posted by the root action from ${{ github.sha }}."
+          fail-on-error: true

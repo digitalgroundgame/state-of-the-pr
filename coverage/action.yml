@@ -1,0 +1,60 @@
+name: State of the PR coverage
+description: Post a Vitest/istanbul coverage report (project total, touched files, patch coverage) as a section of the shared PR comment.
+author: digitalgroundgame
+
+inputs:
+  coverage-summary:
+    description: coverage-summary.json (the json-summary reporter).
+    required: false
+    default: coverage/coverage-summary.json
+  coverage-final:
+    description: coverage-final.json (the json reporter).
+    required: false
+    default: coverage/coverage-final.json
+  base-coverage-summary:
+    description: The base branch's coverage-summary.json. When given, the project total shows the change.
+    required: false
+  root:
+    description: The directory coverage paths are relative to. Defaults to the workspace.
+    required: false
+  sha:
+    description: The commit file links point at. Defaults to the run's commit.
+    required: false
+  section:
+    description: The section's name.
+    required: false
+    default: coverage
+  marker:
+    description: The HTML comment that opens the shared comment. Every job writing to one comment must use the same marker.
+    required: false
+    default: "<!-- state-of-the-pr -->"
+  order:
+    description: Section names, comma- or newline-separated, in the order they appear.
+    required: false
+  remove-sections:
+    description: Section names to drop from the comment.
+    required: false
+  replaces:
+    description: Markers of older, separate comments this report replaces, one per line.
+    required: false
+  pr-number:
+    description: The PR to report on. Defaults to the PR of a pull_request or workflow_run event.
+    required: false
+  token:
+    description: A token that can read the PR's files and write its comments.
+    required: false
+    default: ${{ github.token }}
+  fail-on-error:
+    description: Fail the step when the report can't be made or posted.
+    required: false
+    default: "false"
+
+outputs:
+  comment-id:
+    description: The shared comment's id.
+  comment-url:
+    description: A link to the shared comment.
+
+runs:
+  using: node24
+  main: ../dist/coverage-main.js
