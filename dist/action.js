@@ -40,11 +40,15 @@ export function prNumber(env = process.env) {
     if (Number.isInteger(given) && given > 0)
         return given;
     const event = readEvent(env);
-    return event.pull_request?.number ?? event.workflow_run?.pull_requests?.[0]?.number ?? null;
+    return (event.pull_request?.number ??
+        event.workflow_run?.pull_requests?.[0]?.number ??
+        null);
 }
 /** The repo and PR to comment on, or null when the run belongs to no PR. */
 export function target(env = process.env) {
-    const [owner, repo] = (input("repository", env) || env.GITHUB_REPOSITORY || "").split("/");
+    const [owner, repo] = (input("repository", env) ||
+        env.GITHUB_REPOSITORY ||
+        "").split("/");
     const number = prNumber(env);
     if (!owner || !repo || !number)
         return null;

@@ -87,7 +87,7 @@ const emptyCounts = () => ({
 export function computeFileMetrics(fc, addedLines) {
     const counts = emptyCounts();
     const uncoveredLines = [];
-    const { statementMap = {}, s = {}, fnMap = {}, f = {}, branchMap = {}, b = {} } = fc;
+    const { statementMap = {}, s = {}, fnMap = {}, f = {}, branchMap = {}, b = {}, } = fc;
     // Lines: coverable when a statement starts on them; covered when any such
     // statement ran. Build a line → max-hits map from statements, as istanbul does.
     const lineHits = new Map();
@@ -162,7 +162,10 @@ export function computePatchCoverage(coverageByFile, addedLinesByFile) {
     // Worst-covered first so gaps surface at the top; stable tie-break by path.
     files.sort((a, z) => a.lines.pct - z.lines.pct || (a.file < z.file ? -1 : 1));
     for (const k of METRICS) {
-        metrics[k].pct = metrics[k].total === 0 ? 100 : (metrics[k].covered / metrics[k].total) * 100;
+        metrics[k].pct =
+            metrics[k].total === 0
+                ? 100
+                : (metrics[k].covered / metrics[k].total) * 100;
     }
     return { metrics, files };
 }
@@ -285,8 +288,12 @@ export function renderFileCoverage({ summaryJson, changedFiles, repo, sha, }) {
         .sort((a, z) => summaryJson[a].lines.pct - summaryJson[z].lines.pct);
     for (const file of touched) {
         const fc = summaryJson[file];
-        const cell = (m) => fc[m].total === 0 ? "n/a" : `${Math.round(fc[m].pct)}% ${fc[m].covered}/${fc[m].total}`;
-        const fileLink = repo && sha ? `<a href="${blobUrl(repo, sha, file)}">${file}</a>` : `<code>${file}</code>`;
+        const cell = (m) => fc[m].total === 0
+            ? "n/a"
+            : `${Math.round(fc[m].pct)}% ${fc[m].covered}/${fc[m].total}`;
+        const fileLink = repo && sha
+            ? `<a href="${blobUrl(repo, sha, file)}">${file}</a>`
+            : `<code>${file}</code>`;
         rows.push(`  <tr>
    <td align="left">${fileLink}</td>
    <td align="right">${cell("lines")}</td>
@@ -329,7 +336,9 @@ export function renderPatchByFile({ files, repo, sha, }) {
     if (files.length === 0)
         return null;
     const rows = files.map(({ file, lines, uncovered }) => {
-        const fileLink = repo && sha ? `<a href="${blobUrl(repo, sha, file)}">${file}</a>` : `<code>${file}</code>`;
+        const fileLink = repo && sha
+            ? `<a href="${blobUrl(repo, sha, file)}">${file}</a>`
+            : `<code>${file}</code>`;
         const coverage = `${Math.round(lines.pct)}% ${lines.covered}/${lines.total}`;
         const uncoveredCell = uncovered.length === 0 ? "—" : renderRanges(file, uncovered, repo, sha);
         return `  <tr>

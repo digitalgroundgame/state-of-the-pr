@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { input, listInput, log, setOutput, target } from "./action.js";
-import { assertSectionName, DEFAULT_MARKER, postSection } from "./comment.js";
+import { assertSectionName, DEFAULT_MARKER, postSection, } from "./comment.js";
 import { gitHub } from "./github.js";
 export function layout(env = process.env) {
     return {

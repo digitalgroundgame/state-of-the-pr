@@ -8,7 +8,9 @@ import { computePatchCoverage, fetchChangedFiles, indexCoverageByFile, renderRep
 import { gitHub } from "./github.js";
 import { post } from "./section.js";
 function readJson(path) {
-    return path && existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+    return path && existsSync(path)
+        ? JSON.parse(readFileSync(path, "utf8"))
+        : null;
 }
 export async function main(env = process.env) {
     const section = input("section", env) || "coverage";
@@ -29,7 +31,9 @@ export async function main(env = process.env) {
     const summary = readJson(summaryPath);
     if (!summary)
         log.warning(`${summaryPath} not found, so the report leaves out the totals.`);
-    const base = basePath ? readJson(basePath) : null;
+    const base = basePath
+        ? readJson(basePath)
+        : null;
     if (basePath && !base)
         log.warning(`${basePath} not found, so the report shows no change.`);
     const github = gitHub({ token: input("token", env) || undefined });
@@ -39,7 +43,10 @@ export async function main(env = process.env) {
     const summaryByFile = summary
         ? Object.fromEntries(Object.entries(summary)
             .filter(([key]) => key !== "total")
-            .map(([key, value]) => [relative(root, key).split(sep).join("/"), value]))
+            .map(([key, value]) => [
+            relative(root, key).split(sep).join("/"),
+            value,
+        ]))
         : null;
     const report = renderReport({
         total: summary?.total ?? null,

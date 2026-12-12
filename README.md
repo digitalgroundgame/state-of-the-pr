@@ -40,8 +40,10 @@ Have Vitest write the `json` and `json-summary` reports:
 ```ts
 // vitest.config.ts
 export default defineConfig({
-  test: { coverage: { provider: "v8", reporter: ["text", "json", "json-summary"] } },
-})
+  test: {
+    coverage: { provider: "v8", reporter: ["text", "json", "json-summary"] },
+  },
+});
 ```
 
 ```yaml

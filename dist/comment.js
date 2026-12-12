@@ -22,7 +22,8 @@ export function assertSectionName(name) {
  * Whether CI wrote this comment, opening with `marker`. Only those are ours to edit or
  * delete: a person quoting a marker in a comment (a review, say) must keep their comment.
  */
-export const postedByCI = (comment, marker) => comment.user?.type === "Bot" && (comment.body ?? "").trimStart().startsWith(marker);
+export const postedByCI = (comment, marker) => comment.user?.type === "Bot" &&
+    (comment.body ?? "").trimStart().startsWith(marker);
 const sectionPattern = () => /<!-- section:([\w-]+) -->\n([\s\S]*?)\n<!-- \/section:\1 -->/g;
 function normalize(text) {
     return text.replace(/\r\n/g, "\n").trim();
@@ -65,7 +66,9 @@ export async function postSection(github, { owner, repo, prNumber }, name, conte
     const listComments = () => github.paginate(`${base}/issues/${prNumber}/comments?per_page=100`);
     const remove = (id) => github.request("DELETE", `${base}/issues/comments/${id}`);
     /** The oldest comment carrying the marker: the one every job writes to. */
-    const canonical = (comments) => comments.filter((comment) => postedByCI(comment, layout.marker)).sort((a, z) => a.id - z.id)[0];
+    const canonical = (comments) => comments
+        .filter((comment) => postedByCI(comment, layout.marker))
+        .sort((a, z) => a.id - z.id)[0];
     let comments = await listComments();
     for (const comment of comments) {
         if (!(layout.replaces ?? []).some((marker) => postedByCI(comment, marker)))

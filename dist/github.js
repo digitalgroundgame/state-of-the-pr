@@ -22,7 +22,9 @@ export function gitHub({ token, apiUrl = process.env.GITHUB_API_URL || "https://
     async function send(method, url, body) {
         const response = await fetch(url, {
             method,
-            headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
+            headers: body === undefined
+                ? headers
+                : { ...headers, "content-type": "application/json" },
             body: body === undefined ? undefined : JSON.stringify(body),
         });
         if (!response.ok) {
